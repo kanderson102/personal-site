@@ -1,0 +1,46 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import Hero from '@components/Hero.astro'
+import Feature from '@components/Feature.astro'
+import FeaturedProjects from '@components/FeaturedProjects.astro'
+import FeaturedPosts from '@components/FeaturedPosts.astro'
+import { Heading, Link } from 'accessible-astro-components'
+import { Icon } from 'astro-icon/components'
+---
+
+<DefaultLayout title="Kyle Anderson - Digital Garden & Portfolio" useTitleTemplate={false}>
+  <!-- We assume the default Hero uses placeholder content. We should ideally update Hero.astro or override its slots -->
+  <Hero />
+
+  <section class="my-32">
+    <div class="container">
+      <Heading level="h2" class="mb-8">Areas of Focus</Heading>
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-3">
+        <Feature icon="lucide:leaf" title="Regenerative Ventures">
+          Building and investing time in projects that heal the planet and communities.
+        </Feature>
+        <Feature icon="lucide:book-open" title="Digital Garden">
+          Public learning and sharing essays on spirituality, post-capitalism, and systems thinking.
+        </Feature>
+        <Feature icon="lucide:heart" title="Meaningful Connections">
+          Fostering deep, authentic relationships across global conscious communities.
+        </Feature>
+      </div>
+    </div>
+  </section>
+
+  <FeaturedPosts />
+  
+  <FeaturedProjects />
+
+  <section class="mt-64 mb-32">
+    <div class="container text-center">
+      <Heading level="h2" class="mb-4">Want to connect?</Heading>
+      <p class="text-xl mb-8">Whether you want to collaborate on a movement, invite me to speak, or just say hi, I'd love to hear from you.</p>
+      <Link href="/contact" isButton type="primary" animateOnHover animationType="pulse">
+        <Icon aria-hidden="true" name="lucide:mail" size="1.5rem" />
+        Get In Touch
+      </Link>
+    </div>
+  </section>
+</DefaultLayout>

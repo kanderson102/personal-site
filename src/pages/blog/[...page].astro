@@ -1,0 +1,72 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import PageHeader from '@components/PageHeader.astro'
+import { Card, Pagination } from 'accessible-astro-components'
+import type { PaginateFunction, Page } from 'astro'
+import { getCollection } from 'astro:content'
+
+// Remove specific interface definition and fetch
+export async function getStaticPaths({ paginate }: { paginate: PaginateFunction }) {
+  const posts = await getCollection('blog')
+  
+  // Sort posts by date, latest first
+  const sortedPosts = posts.sort((a, b) => {
+    const aDate = a.data.date ? new Date(a.data.date).valueOf() : 0
+    const bDate = b.data.date ? new Date(b.data.date).valueOf() : 0
+    return bDate - aDate
+  })
+
+  return paginate(sortedPosts, { pageSize: 6 })
+}
+
+const { page } = Astro.props
+---
+
+<DefaultLayout
+  title="Digital Garden"
+  description="My Digital Garden - Notes, essays, and resources."
+>
+  <PageHeader
+    title="Digital Garden"
+    subtitle='Welcome to my digital garden. Explore notes, essays, resources, and works in progress.'
+    bgType="bordered"
+  />
+
+  <section class="my-12">
+    <div class="container">
+      <p class="text-sm"><em>Showing posts {page.start + 1} through {page.end + 1} of {page.total} total posts</em></p>
+      <ul class="my-3 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          page.data.map((post) => (
+            <li>
+              <Card
+                url={'/blog/' + post.id}
+                title={post.data.title}
+                headingLevel="h3"
+                footer={`Tags: ${post.data.tags?.join(', ') || 'None'}`}
+                fullHeight={true}
+              >
+                {post.data.description || "A note deeply planted in the garden."}
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        page && page.lastPage > 1 && (
+          <div class="mt-12 grid place-content-center">
+            <Pagination
+              firstPage={page.url.prev ? '/blog' : null}
+              previousPage={page.url.prev ? page.url.prev : null}
+              nextPage={page.url.next ? page.url.next : null}
+              lastPage={page.url.next ? `/blog/${page.lastPage}` : null}
+              currentPage={`${page.currentPage}`}
+              totalPages={`${page.lastPage}`}
+              ariaLabel="Blog pagination"
+            />
+          </div>
+        )
+      }
+    </div>
+  </section>
+</DefaultLayout>

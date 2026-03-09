@@ -1,0 +1,97 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import PageHeader from '@components/PageHeader.astro'
+import SocialShares from '@components/SocialShares.astro'
+import { getCollection, render } from 'astro:content'
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog')
+  return posts.map(post => ({
+    params: { slug: post.id },
+    props: { post },
+  }))
+}
+
+const { post } = Astro.props
+const { Content, headings } = await render(post)
+
+const author = {
+  name: post.data.author || 'Kyle Anderson',
+  bio: 'Digital Garden Explorer',
+}
+const canonicalUrl = new URL(`/blog/${post.id}`, Astro.site ?? Astro.url).href
+---
+
+<DefaultLayout title={post.data.title} description={post.data.description || ''} url={canonicalUrl}>
+  <PageHeader
+    title={post.data.title}
+    subtitle={post.data.description || ''}
+    author={author}
+    bgType="bordered"
+    showBreadcrumbs={true}
+  />
+  <section class="my-12">
+    <!-- Grid layout: right sidebar for TOC on large screens -->
+    <div class="container grid md:grid-cols-4 gap-8">
+      
+      <!-- Table of Contents (Hidden on mobile, side on desktop) -->
+      <aside class="md:col-span-1 hidden md:block relative">
+        <div class="sticky top-8 overflow-y-auto max-h-[calc(100vh-2rem)] border-l-2 border-primary-500 pl-4 py-2">
+          <h3 class="text-xl font-semibold mb-4 text-primary-500">On this page</h3>
+          <ul class="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
+            {headings.map(heading => (
+              <li style={`margin-left: ${(heading.depth - 2) * 1}rem`}>
+                <a href={`#${heading.slug}`} class="font-medium hover:text-primary-500 hover:underline">
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <article class="md:col-span-3 space-content prose dark:prose-invert max-w-none">
+        
+        <!-- Mobile Table of Contents (Visible only on mobile) -->
+        {headings.length > 0 && (
+          <details class="md:hidden border border-neutral-300 dark:border-neutral-700 rounded-md p-4 mb-8">
+            <summary class="font-semibold text-lg cursor-pointer text-primary-500">Table of Contents</summary>
+            <ul class="mt-4 space-y-2 text-sm">
+              {headings.map(heading => (
+                <li style={`margin-left: ${(heading.depth - 2) * 1}rem`}>
+                  <a href={`#${heading.slug}`} class="block text-neutral-600 dark:text-neutral-400 hover:text-primary-500 hover:underline py-1">
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <!-- Tags Display -->
+        {post.data.tags && post.data.tags.length > 0 && (
+          <div class="mb-8 flex flex-wrap gap-2">
+            {post.data.tags.map(tag => (
+              <span class="bg-primary-100 dark:bg-primary-900 text-primary-800 dark:text-primary-200 text-xs font-semibold px-2.5 py-0.5 rounded">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <!-- The actual Markdown Content -->
+        <Content />
+      </article>
+
+    </div>
+  </section>
+
+  <section class="my-12">
+    <div class="container md:pl-0 md:ml-auto md:w-3/4">
+      <h2 class="text-2xl font-bold mb-4">Share this note</h2>
+      <p class="mb-6 text-neutral-600 dark:text-neutral-400">If you found this helpful, let others know!</p>
+      <SocialShares />
+    </div>
+  </section>
+</DefaultLayout>
